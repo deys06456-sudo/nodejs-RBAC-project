@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | Webskitters Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #020b2d;
+      --bg-mid: #06194f;
+      --blue: #1d6bff;
+      --cyan: #00e5ff;
+      --text: #ffffff;
+      --muted: #9fb3d9;
+      --error: #ff4d5e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 150, 255, 0.35), transparent 40%),
+        radial-gradient(circle at 90% 95%, rgba(0, 229, 255, 0.35), transparent 35%),
+        linear-gradient(160deg, var(--bg-mid), var(--bg-dark) 70%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ---------- Decorative background ---------- */
+    .wave {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wave.top-left {
+      width: 520px; height: 360px;
+      top: -180px; left: -140px;
+      background: linear-gradient(135deg, #00cfff, #0a4dd8);
+      filter: blur(2px);
+      opacity: 0.85;
+    }
+    .wave.bottom-right {
+      width: 560px; height: 380px;
+      bottom: -200px; right: -160px;
+      background: linear-gradient(135deg, #0a63ff, #00f0ff);
+      opacity: 0.85;
+    }
+
+    .dots {
+      position: fixed;
+      width: 140px; height: 120px;
+      background-image: radial-gradient(var(--cyan) 2px, transparent 2px);
+      background-size: 26px 26px;
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .dots.right-top { top: 40px; right: 40px; }
+    .dots.left-bottom { bottom: 60px; left: 40px; }
+
+    .deco-icon {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      font-size: 90px;
+      filter: drop-shadow(0 0 25px rgba(0, 150, 255, 0.8));
+    }
+    .deco-icon.left { left: 4%; top: 50%; transform: translateY(-50%); }
+    .deco-icon.right { right: 4%; top: 50%; transform: translateY(-50%); }
+
+    /* ---------- Login card ---------- */
+    .login-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      padding: 24px 34px 18px;
+      border-radius: 32px;
+      background: linear-gradient(160deg, rgba(20, 60, 140, 0.55), rgba(5, 20, 70, 0.75));
+      border: 2px solid rgba(0, 190, 255, 0.8);
+      box-shadow:
+        0 0 25px rgba(0, 170, 255, 0.55),
+        inset 0 0 35px rgba(0, 120, 255, 0.25);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      text-align: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(0, 170, 255, 0.4);
+    }
+    /* Text logo */
+    .logo-text { display: inline-block; text-align: center; line-height: 1; }
+    .logo-text .logo-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+    }
+    .logo-text .swoosh { width: 40px; height: 34px; fill: #fff; }
+    .logo-text .logo-name {
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+    .logo-text .logo-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .logo-text .cap-box {
+      width: 36px; height: 30px;
+      display: grid; place-items: center;
+      background: #fff;
+    }
+    .logo-text .cap-box svg { width: 24px; height: 24px; fill: #06194f; }
+    .logo-text .logo-academy {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: #fff;
+    }
+    .brand .tagline {
+      margin-top: 4px;
+      color: var(--cyan);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .welcome { text-align: center; margin: 14px 0 12px; }
+    .welcome h1 { font-size: 28px; font-weight: 700; }
+    .welcome p { color: var(--muted); font-size: 15px; }
+
+    /* ---------- Error alert ---------- */
+    .alert {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--error);
+      background: linear-gradient(90deg, rgba(255, 60, 80, 0.4), rgba(120, 20, 50, 0.35));
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .alert .alert-icon {
+      width: 26px; height: 26px;
+      flex-shrink: 0;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      background: #ff3b4e;
+      font-weight: 700;
+    }
+    .alert .alert-text { flex: 1; }
+    .alert .close-btn {
+      background: none; border: none;
+      color: #fff; font-size: 22px;
+      cursor: pointer; line-height: 1;
+    }
+
+    /* ---------- Form ---------- */
+    .form-group { margin-bottom: 12px; }
+
+    .form-group label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .form-group label svg { width: 20px; height: 20px; fill: #fff; }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: rgba(3, 12, 45, 0.8);
+      border: 1px solid rgba(90, 150, 255, 0.6);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-wrap:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.5);
+    }
+    .input-wrap .field-icon {
+      width: 22px; height: 22px;
+      fill: #4aa8ff;
+      flex-shrink: 0;
+      margin-right: 12px;
+    }
+    .input-wrap input {
+      flex: 1;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+    }
+    .input-wrap input::placeholder { color: #8ea6d6; }
+
+    .toggle-pass {
+      background: none; border: none;
+      cursor: pointer;
+      display: grid; place-items: center;
+      padding: 4px;
+    }
+    .toggle-pass svg { width: 24px; height: 24px; stroke: #fff; fill: none; }
+
+    .options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 4px 2px 16px;
+    }
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .remember input { display: none; }
+    .remember .box {
+      width: 24px; height: 24px;
+      border-radius: 6px;
+      background: #0a2a6b;
+      border: 1px solid rgba(90, 150, 255, 0.7);
+      display: grid; place-items: center;
+      transition: background 0.2s;
+    }
+    .remember .box svg { width: 15px; height: 15px; stroke: #fff; fill: none; opacity: 0; }
+    .remember input:checked + .box { background: #1ea7ff; }
+    .remember input:checked + .box svg { opacity: 1; }
+
+    .forgot {
+      color: var(--cyan);
+      font-weight: 500;
+      font-size: 14px;
+      text-decoration: underline;
+    }
+    .forgot:hover { color: #7ff3ff; }
+
+    .login-btn {
+      width: 100%;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      border: 1px solid rgba(120, 220, 255, 0.8);
+      border-radius: 40px;
+      background: linear-gradient(90deg, #1450ff, #1f8bff 55%, #00eaff);
+      color: #fff;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(0, 190, 255, 0.55);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .login-btn svg { width: 24px; height: 24px; stroke: #fff; fill: none; }
+    .login-btn:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(0, 220, 255, 0.8); }
+    .login-btn:active { transform: translateY(0); }
+
+    .footer {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(120, 170, 255, 0.3);
+      text-align: center;
+      font-size: 13px;
+      color: #cfe0ff;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1100px) {
+      .deco-icon { display: none; }
+    }
+    /* Short laptop screens (e.g. 1366x768) */
+    @media (max-height: 720px) {
+      body { padding: 8px; }
+      .login-card { padding: 16px 30px 12px; }
+      .logo-text .logo-name { font-size: 28px; }
+      .logo-text .logo-academy { font-size: 22px; }
+      .welcome { margin: 8px 0 8px; }
+      .welcome h1 { font-size: 24px; }
+      .form-group { margin-bottom: 8px; }
+      .input-wrap { height: 42px; }
+      .options { margin-bottom: 10px; }
+      .login-btn { height: 46px; font-size: 17px; }
+      .footer { margin-top: 10px; padding-top: 8px; }
+    }
+    @media (max-width: 600px) {
+      .login-card { padding: 22px 18px 16px; border-radius: 26px; }
+      .dots { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background decoration -->
+  <div class="wave top-left"></div>
+  <div class="wave bottom-right"></div>
+  <div class="dots right-top"></div>
+  <div class="dots left-bottom"></div>
+  <div class="deco-icon left">💻</div>
+  <div class="deco-icon right">🎓</div>
+
+  <main class="login-card">
+
+    <!-- Logo -->
+    <div class="brand">
+      <div class="logo-text">
+        <div class="logo-top">
+          <svg class="swoosh" viewBox="0 0 40 34"><path d="M0 30 C12 28 24 18 38 2 C30 18 20 28 8 32 Z"/></svg>
+          <span class="logo-name">Web skitters</span>
+        </div>
+        <div class="logo-bottom">
+          <span class="cap-box">
+            <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.9V17h2V9L12 3zm-6 9.5v4c0 1.7 2.7 3.5 6 3.5s6-1.8 6-3.5v-4l-6 3.3-6-3.3z"/></svg>
+          </span>
+          <span class="logo-academy">ACADEMY</span>
+        </div>
+      </div>
+      <p class="tagline">A National Award Winning Company</p>
+    </div>
+
+    <div class="welcome">
+      <h1>Welcome Back!</h1>
+      <p>Login to your account</p>
+    </div>
+
+    <!-- Error message: pass { error: "Invalid email or password!" } from your controller -->
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert" id="errorAlert" role="alert">
+        <span class="alert-icon">!</span>
+        <span class="alert-text"><%= error %></span>
+        <button type="button" class="close-btn" aria-label="Close"
+                onclick="document.getElementById('errorAlert').remove()">&times;</button>
+      </div>
+    <% } %>
+
+    <form action="/login" method="POST" novalidate>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">
+          <svg viewBox="0 0 24 24"><path d="M2 5h20v2.2l-10 6.3L2 7.2V5zm0 4.6l10 6.3 10-6.3V19H2V9.6z"/></svg>
+          Email Address
+        </label>
+        <div class="input-wrap">
+          <svg class="field-icon" viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 011 1v1.2l-10 6.2L2 7.2V6a1 1 0 011-1zm-1 4.5l10 6.2 10-6.2V18a1 1 0 01-1 1H3a1 1 0 01-1-1V9.5z"/></svg>
+          <input type="email" id="email" name="email" placeholder="Enter your email"
+                 value="<%= typeof email !== 'undefined' ? email : '' %>" required autocomplete="email" />
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password">
+          <svg viewBox="0 0 24 24"><path d="M17 9V7a5 5 0 00-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 016 0v2H9V7zm3 7a2 2 0 011 3.7V19h-2v-1.3A2 2 0 0112 14z"/></svg>
+          Password
+        </label>
+        <div class="input-wrap">
+          <svg class="field-icon" viewBox="0 0 24 24"><path d="M17 9V7a5 5 0 00-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 016 0v2H9V7z"/></svg>
+          <input type="password" id="password" name="password" placeholder="Enter your password"
+                 required autocomplete="current-password" />
+          <button type="button" class="toggle-pass" id="togglePass" aria-label="Show or hide password">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="eyeIcon">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <line id="eyeSlash" x1="3" y1="3" x2="21" y2="21"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Remember + Forgot -->
+      <div class="options">
+        <label class="remember">
+          <input type="checkbox" name="remember" checked />
+          <span class="box">
+            <svg viewBox="0 0 24 24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
+          </span>
+          Remember me
+        </label>
+        <a href="/forgot-password" class="forgot">Forgot Password?</a>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="login-btn">
+        <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/>
+          <polyline points="10 17 15 12 10 7"/>
+          <line x1="15" y1="12" x2="3" y2="12"/>
+        </svg>
+        Login Now
+      </button>
+    </form>
+
+    <div class="footer">
+      &copy; <%= new Date().getFullYear() %> Webskitters Academy. All Rights Reserved.
+    </div>
+  </main>
+
+  <script>
+    // Show / hide password
+    const passInput = document.getElementById('password');
+    const toggleBtn = document.getElementById('togglePass');
+    const eyeSlash = document.getElementById('eyeSlash');
+
+    toggleBtn.addEventListener('click', () => {
+      const hidden = passInput.type === 'password';
+      passInput.type = hidden ? 'text' : 'password';
+      eyeSlash.style.display = hidden ? 'none' : 'block';
+    });
+  </script>
+</body>
+</html>
+
+

@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | Webskitters Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <% /* ---------- Default data (replace by passing values from your controller) ---------- res.render("dashboard", {
+    user, stats, employees }) */ const currentUser=(typeof user !=='undefined' && user) ? user : { name: 'Subham' ,
+    email: 'subham@example.com' , role: 'admin' }; const isAdmin=currentUser.role==='admin' ; const summary=(typeof
+    stats !=='undefined' && stats) ? stats : { total: 128, active: 96, newThisMonth: 14, pending: 5 }; const
+    list=(typeof employees !=='undefined' && employees) ? employees : [ { name: 'Rahul Sen' , email: 'rahul@example.com'
+    , role: 'employee' , status: 'Active' }, { name: 'Priya Das' , email: 'priya@example.com' , role: 'employee' ,
+    status: 'Active' }, { name: 'Amit Roy' , email: 'amit@example.com' , role: 'admin' , status: 'Active' }, {
+    name: 'Sneha Ghosh' , email: 'sneha@example.com' , role: 'employee' , status: 'Pending' }, { name: 'Rohit Mondal' ,
+    email: 'rohit@example.com' , role: 'employee' , status: 'Inactive' } ]; const initial=(currentUser.name || 'U'
+    ).charAt(0).toUpperCase(); %>
+
+    <style>
+      :root {
+        --bg-dark: #020b2d;
+        --bg-mid: #06194f;
+        --blue: #1d6bff;
+        --cyan: #00e5ff;
+        --text: #ffffff;
+        --muted: #9fb3d9;
+        --error: #ff4d5e;
+        --success: #2ee59d;
+        --warn: #ffc547;
+        --glass: linear-gradient(160deg, rgba(20, 60, 140, 0.55), rgba(5, 20, 70, 0.75));
+        --border: rgba(0, 190, 255, 0.55);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", Arial, sans-serif;
+        min-height: 100vh;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 15% 10%, rgba(0, 150, 255, 0.35), transparent 40%),
+          radial-gradient(circle at 90% 95%, rgba(0, 229, 255, 0.35), transparent 35%),
+          linear-gradient(160deg, var(--bg-mid), var(--bg-dark) 70%);
+        background-attachment: fixed;
+        overflow-x: hidden;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* ---------- Layout ---------- */
+      .layout {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .glass {
+        background: var(--glass);
+        border: 1.5px solid var(--border);
+        box-shadow: 0 0 20px rgba(0, 170, 255, 0.35), inset 0 0 25px rgba(0, 120, 255, 0.18);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+
+      /* ---------- Sidebar ---------- */
+      .sidebar {
+        position: fixed;
+        top: 14px;
+        bottom: 14px;
+        left: 14px;
+        width: 230px;
+        border-radius: 26px;
+        padding: 18px 14px;
+        display: flex;
+        flex-direction: column;
+        z-index: 20;
+        transition: transform 0.25s;
+      }
+
+      .logo-text {
+        text-align: center;
+        line-height: 1;
+        padding: 4px 0 14px;
+        border-bottom: 1px solid rgba(0, 170, 255, 0.4);
+      }
+
+      .logo-text .logo-top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 4px;
+        padding-bottom: 5px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+      }
+
+      .logo-text .swoosh {
+        width: 28px;
+        height: 24px;
+        fill: #fff;
+      }
+
+      .logo-text .logo-name {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.5px;
+      }
+
+      .logo-text .logo-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        margin-top: 6px;
+      }
+
+      .logo-text .cap-box {
+        width: 26px;
+        height: 22px;
+        display: grid;
+        place-items: center;
+        background: #fff;
+      }
+
+      .logo-text .cap-box svg {
+        width: 17px;
+        height: 17px;
+        fill: #06194f;
+      }
+
+      .logo-text .logo-academy {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 4px;
+      }
+
+      .menu {
+        list-style: none;
+        margin-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+      }
+
+      .menu a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--muted);
+        border: 1px solid transparent;
+        transition: all 0.2s;
+      }
+
+      .menu a svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .menu a:hover {
+        color: #fff;
+        background: rgba(30, 110, 255, 0.25);
+      }
+
+      .menu a.active {
+        color: #fff;
+        background: linear-gradient(90deg, #1450ff, #1f8bff 60%, #00c8ff);
+        box-shadow: 0 0 16px rgba(0, 190, 255, 0.5);
+      }
+
+      .logout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 11px;
+        border-radius: 30px;
+        border: 1px solid rgba(255, 90, 110, 0.7);
+        background: rgba(255, 60, 80, 0.15);
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s;
+      }
+
+      .logout:hover {
+        background: rgba(255, 60, 80, 0.35);
+      }
+
+      .logout svg {
+        width: 18px;
+        height: 18px;
+        stroke: #fff;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* ---------- Main ---------- */
+      .main {
+        flex: 1;
+        margin-left: 258px;
+        padding: 14px 18px 18px 6px;
+        min-width: 0;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 20px;
+        border-radius: 22px;
+      }
+
+      .topbar h1 {
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .topbar p {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .burger {
+        display: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      .burger svg {
+        width: 28px;
+        height: 28px;
+        stroke: #fff;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+      }
+
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .profile .avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 18px;
+        background: linear-gradient(135deg, #1450ff, #00e5ff);
+        box-shadow: 0 0 14px rgba(0, 200, 255, 0.6);
+      }
+
+      .profile .who {
+        line-height: 1.25;
+      }
+
+      .profile .who strong {
+        font-size: 14px;
+        display: block;
+      }
+
+      .profile .who span {
+        font-size: 12px;
+        color: var(--cyan);
+        text-transform: capitalize;
+      }
+
+      /* ---------- Stats ---------- */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin: 14px 0;
+      }
+
+      .stat {
+        border-radius: 20px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .stat .icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        background: rgba(0, 150, 255, 0.2);
+        border: 1px solid rgba(90, 150, 255, 0.6);
+      }
+
+      .stat .icon svg {
+        width: 24px;
+        height: 24px;
+        stroke: var(--cyan);
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .stat h3 {
+        font-size: 26px;
+        line-height: 1.1;
+      }
+
+      .stat p {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      /* ---------- Panels ---------- */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        border-radius: 22px;
+        padding: 18px 20px;
+        min-width: 0;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .panel-head h2 {
+        font-size: 18px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 18px;
+        border-radius: 30px;
+        border: 1px solid rgba(120, 220, 255, 0.8);
+        background: linear-gradient(90deg, #1450ff, #1f8bff 55%, #00eaff);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 0 14px rgba(0, 190, 255, 0.45);
+        transition: transform 0.15s;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 11px 10px;
+        white-space: nowrap;
+      }
+
+      th {
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 13px;
+        border-bottom: 1px solid rgba(120, 170, 255, 0.35);
+      }
+
+      td {
+        border-bottom: 1px solid rgba(120, 170, 255, 0.15);
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .user-cell .mini {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 600;
+        background: rgba(30, 130, 255, 0.35);
+        border: 1px solid rgba(90, 150, 255, 0.6);
+      }
+
+      .badge {
+        padding: 3px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .badge.Active {
+        color: var(--success);
+        background: rgba(46, 229, 157, 0.15);
+        border: 1px solid rgba(46, 229, 157, 0.5);
+      }
+
+      .badge.Pending {
+        color: var(--warn);
+        background: rgba(255, 197, 71, 0.15);
+        border: 1px solid rgba(255, 197, 71, 0.5);
+      }
+
+      .badge.Inactive {
+        color: var(--error);
+        background: rgba(255, 77, 94, 0.15);
+        border: 1px solid rgba(255, 77, 94, 0.5);
+      }
+
+      .role {
+        text-transform: capitalize;
+        color: var(--muted);
+      }
+
+      .quick {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .quick a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(3, 12, 45, 0.7);
+        border: 1px solid rgba(90, 150, 255, 0.5);
+        font-size: 14px;
+        font-weight: 500;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+
+      .quick a:hover {
+        border-color: var(--cyan);
+        box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
+      }
+
+      .quick svg {
+        width: 20px;
+        height: 20px;
+        stroke: var(--cyan);
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .footer {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 13px;
+        color: #cfe0ff;
+      }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 1100px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 800px) {
+        .sidebar {
+          transform: translateX(-120%);
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+
+        .main {
+          margin-left: 0;
+          padding: 12px;
+        }
+
+        .burger {
+          display: block;
+        }
+
+        .profile .who {
+          display: none;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar h1 {
+          font-size: 18px;
+        }
+      }
+
+      /* Short laptop screens */
+      @media (max-height: 720px) and (min-width: 801px) {
+        .stat {
+          padding: 12px 16px;
+        }
+
+        .stat h3 {
+          font-size: 22px;
+        }
+
+        th,
+        td {
+          padding: 8px 10px;
+        }
+      }
+    </style>
+</head>
+
+<body>
+  <div class="layout">
+
+    <!-- ================= Sidebar ================= -->
+    <aside class="sidebar glass" id="sidebar">
+      <div class="logo-text">
+        <div class="logo-top">
+          <svg class="swoosh" viewBox="0 0 40 34">
+            <path d="M0 30 C12 28 24 18 38 2 C30 18 20 28 8 32 Z" />
+          </svg>
+          <span class="logo-name">Web skitters</span>
+        </div>
+        <div class="logo-bottom">
+          <span class="cap-box">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3L1 9l11 6 9-4.9V17h2V9L12 3zm-6 9.5v4c0 1.7 2.7 3.5 6 3.5s6-1.8 6-3.5v-4l-6 3.3-6-3.3z" />
+            </svg>
+          </span>
+          <span class="logo-academy">ACADEMY</span>
+        </div>
+      </div>
+
+      <ul class="menu">
+        <li><a href="/dashboard" class="active">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="9" />
+              <rect x="14" y="3" width="7" height="5" />
+              <rect x="14" y="12" width="7" height="9" />
+              <rect x="3" y="16" width="7" height="5" />
+            </svg>
+            Dashboard</a></li>
+        <% if (isAdmin) { %>
+          <li><a href="/employees">
+              <svg viewBox="0 0 24 24">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 00-3-3.9" />
+                <path d="M16 3.1a4 4 0 010 7.8" />
+              </svg>
+              Employees</a></li>
+          <% } %>
+            <li><a href="/courses">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
+                </svg>
+                Courses</a></li>
+            <li><a href="/reports">
+                <svg viewBox="0 0 24 24">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+                Reports</a></li>
+            <li><a href="/profile">
+                <svg viewBox="0 0 24 24">
+                  <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                Profile</a></li>
+            <li><a href="/settings">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="3" />
+                  <path
+                    d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z" />
+                </svg>
+                Settings</a></li>
+      </ul>
+
+      <a href="/logout" class="logout">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        Logout
+      </a>
+    </aside>
+
+    <!-- ================= Main ================= -->
+    <main class="main">
+
+      <header class="topbar glass">
+        <div class="topbar-left">
+          <button class="burger" id="burger" aria-label="Open menu">
+            <svg viewBox="0 0 24 24">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1>Welcome back, <%= currentUser.name %>!</h1>
+            <p>Here is what is happening today.</p>
+          </div>
+        </div>
+        <div class="profile">
+          <div class="who">
+            <strong>
+              <%= currentUser.name %>
+            </strong>
+            <span>
+              <%= currentUser.role %>
+            </span>
+          </div>
+          <div class="avatar">
+            <%= initial %>
+          </div>
+        </div>
+      </header>
+
+      <!-- Stats -->
+      <section class="stats">
+        <div class="stat glass">
+          <div class="icon"><svg viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 00-3-3.9" />
+              <path d="M16 3.1a4 4 0 010 7.8" />
+            </svg></div>
+          <div>
+            <h3>
+              <%= summary.total %>
+            </h3>
+            <p>Total Employees</p>
+          </div>
+        </div>
+        <div class="stat glass">
+          <div class="icon"><svg viewBox="0 0 24 24">
+              <path d="M22 11.1V12a10 10 0 11-5.9-9.1" />
+              <polyline points="22 4 12 14 9 11" />
+            </svg></div>
+          <div>
+            <h3>
+              <%= summary.active %>
+            </h3>
+            <p>Active</p>
+          </div>
+        </div>
+        <div class="stat glass">
+          <div class="icon"><svg viewBox="0 0 24 24">
+              <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <line x1="19" y1="8" x2="19" y2="14" />
+              <line x1="22" y1="11" x2="16" y2="11" />
+            </svg></div>
+          <div>
+            <h3>
+              <%= summary.newThisMonth %>
+            </h3>
+            <p>New This Month</p>
+          </div>
+        </div>
+        <div class="stat glass">
+          <div class="icon"><svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg></div>
+          <div>
+            <h3>
+              <%= summary.pending %>
+            </h3>
+            <p>Pending</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Table + Quick actions -->
+      <section class="grid-2">
+        <div class="panel glass">
+          <div class="panel-head">
+            <h2>Recent Employees</h2>
+            <% if (isAdmin) { %><a href="/employees/add" class="btn">+ Add New</a>
+              <% } %>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% list.forEach(function (e) { %>
+                  <tr>
+                    <td>
+                      <div class="user-cell"><span class="mini">
+                          <%= e.name.charAt(0).toUpperCase() %>
+                        </span>
+                        <%= e.name %>
+                      </div>
+                    </td>
+                    <td>
+                      <%= e.email %>
+                    </td>
+                    <td class="role">
+                      <%= e.role %>
+                    </td>
+                    <td><span class="badge <%= e.status %>">
+                        <%= e.status %>
+                      </span></td>
+                  </tr>
+                  <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel glass">
+          <div class="panel-head">
+            <h2>Quick Actions</h2>
+          </div>
+          <div class="quick">
+            <!-- CREATE TASK: ADMIN & MANAGER -->
+            <% if (isAdmin || currentUser.role ==='manager' ) { %>
+              <a href="/tasks/create">
+                <svg viewBox="0 0 24 24">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Create Task
+              </a>
+              <% } %>
+
+                <!-- VIEW ALL TASKS: ALL USERS -->
+                <a href="/tasks">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="17" rx="2" />
+                    <line x1="8" y1="9" x2="16" y2="9" />
+                    <line x1="8" y1="13" x2="16" y2="13" />
+                    <line x1="8" y1="17" x2="13" y2="17" />
+                  </svg>
+                  View All Tasks
+                </a>
+                <% if (isAdmin) { %>
+                  <a href="/employees/add">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <line x1="19" y1="8" x2="19" y2="14" />
+                      <line x1="22" y1="11" x2="16" y2="11" />
+                    </svg>
+                    Add Employee</a>
+                  <% } %>
+                    <a href="/courses">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
+                      </svg>
+                      View Courses</a>
+                    <a href="/reports">
+                      <svg viewBox="0 0 24 24">
+                        <line x1="18" y1="20" x2="18" y2="10" />
+                        <line x1="12" y1="20" x2="12" y2="4" />
+                        <line x1="6" y1="20" x2="6" y2="14" />
+                      </svg>
+                      Download Report</a>
+                    <a href="/profile">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                      Edit Profile</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">&copy; <%= new Date().getFullYear() %> Webskitters Academy. All Rights Reserved.</div>
+    </main>
+  </div>
+
+  <script>
+    // Mobile sidebar toggle
+    const sidebar = document.getElementById('sidebar');
+    document.getElementById('burger').addEventListener('click', () => sidebar.classList.toggle('open'));
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth <= 800 && !sidebar.contains(e.target) && !e.target.closest('#burger')) {
+        sidebar.classList.remove('open');
+      }
+    });
+  </script>
+</body>
+
+</html>

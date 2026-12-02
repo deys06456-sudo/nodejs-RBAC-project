@@ -1,0 +1,104 @@
+
+<%- include('../partials/header') %>
+
+<h3 class="mb-4">
+    <%= task ? 'Edit Task' : 'Create Task' %>
+</h3>
+
+<form
+    action="<%= task ? '/tasks/update/' + task._id : '/tasks/create' %>"
+    method="POST"
+>
+
+    <div class="mb-3">
+
+        <label>Task Title</label>
+
+        <input
+            type="text"
+            name="title"
+            class="form-control"
+            value="<%= task ? task.title : '' %>"
+            required
+        >
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Description</label>
+
+        <textarea
+            name="description"
+            class="form-control"
+            required
+        ><%= task ? task.description : '' %></textarea>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Priority</label>
+
+        <select name="priority" class="form-select">
+
+            <% ['low', 'medium', 'high'].forEach(item => { %>
+
+                <option
+                    value="<%= item %>"
+                    <%= task && task.priority === item ? 'selected' : '' %>
+                >
+                    <%= item %>
+                </option>
+
+            <% }) %>
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Status</label>
+
+        <select name="status" class="form-select">
+
+            <% ['pending', 'in-progress', 'completed'].forEach(item => { %>
+
+                <option
+                    value="<%= item %>"
+                    <%= task && task.status === item ? 'selected' : '' %>
+                >
+                    <%= item %>
+                </option>
+
+            <% }) %>
+
+        </select>
+
+    </div>
+
+    <div class="mb-3">
+
+        <label>Due Date</label>
+
+        <input
+            type="date"
+            name="dueDate"
+            class="form-control"
+            value="<%= task && task.dueDate ? new Date(task.dueDate).toISOString().slice(0,10) : '' %>"
+        >
+
+    </div>
+
+    <button class="btn btn-success">
+        Save Task
+    </button>
+
+    <a href="/tasks" class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>
+
+<%- include('../partials/footer') %>

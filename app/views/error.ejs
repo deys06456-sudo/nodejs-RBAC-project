@@ -1,0 +1,18 @@
+
+<%- include('../partials/header') %>
+
+<div class="alert alert-danger">
+
+    <h3>Something went wrong!</h3>
+
+    <p>
+        <%= error || 'An unexpected error occurred.' %>
+    </p>
+
+    <a href="/dashboard" class="btn btn-primary">
+        Back to Dashboard
+    </a>
+
+</div>
+
+<%- include('../partials/footer') %>
